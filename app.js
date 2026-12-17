@@ -18,7 +18,34 @@ function renderQuote(){const list=$("selected");list.replaceChildren();const ite
 for(const [p,n] of items){const row=node("div","","quote-row"),img=node("img"),info=node("div","","quote-info"),q=node("input"),del=node("button","×","remove-item");img.src=p.image;img.alt="";img.loading="lazy";info.append(node("strong",p.name),node("small",p.presentation||(p.variants?"Confirmar variante":"Consultar presentación")));q.type="number";q.min=1;q.max=999;q.value=n;q.inputMode="numeric";q.setAttribute("aria-label","Cantidad de "+p.name);q.onchange=()=>{cart[p.id]=quantity(q.value);save();refreshCardButtons()};del.type="button";del.setAttribute("aria-label","Quitar "+p.name);del.onclick=()=>{delete cart[p.id];save();refreshCardButtons()};row.append(img,info,q,del);list.append(row)}
 const units=items.reduce((n,x)=>n+x[1],0);$("quote-summary").textContent=items.length+" referencias · "+units+" unidades";$("clear-quote").disabled=!items.length;const send=$("send");if(items.length){send.href=waUrl(items);send.removeAttribute("aria-disabled")}else{list.append(node("p","Tu lista está vacía. Explora el catálogo para añadir productos.","empty-quote"));send.removeAttribute("href");send.setAttribute("aria-disabled","true")}}
 function updateDetailQuantity(n){if(!activeProduct)return;const q=quantity(n);$("detail-qty").value=q;$("detail-wa").href=waUrl([[activeProduct,q]])}
-function openDetail(p,trigger){activeProduct=p;$("detail-image").src=p.image;$("detail-image").alt=p.name;$("detail-brand").textContent=p.brand||"PradoClean";$("detail-title").textContent=p.name;$("detail-category").textContent=p.category;$("detail-description").textContent=p.description;$("detail-presentation").textContent=p.presentation||"Consultar en tienda";$("detail-variant").hidden=!p.variants;updateDetailQuantity(1);$("product-detail").showModal();$("product-detail").addEventListener("close",()=>{if(trigger.isConnected)trigger.focus()},{once:true})}
+// Preserve document position while native dialogs are open, including mobile Safari.
+let modalScroll=null;
+function openLockedDialog(dialog){
+  if(dialog.open)return;
+  if(!modalScroll){
+    const root=document.documentElement,body=document.body;
+    modalScroll={x:window.scrollX,y:window.scrollY,styles:{}};
+    for(const prop of ["position","top","left","width","overflow"])modalScroll.styles[prop]=body.style[prop];
+    root.classList.add("modal-scroll-lock");
+    Object.assign(body.style,{position:"fixed",top:-modalScroll.y+"px",left:-modalScroll.x+"px",width:"100%",overflow:"hidden"});
+  }
+  try{dialog.showModal()}catch(error){releaseModalScroll();throw error}
+}
+function releaseModalScroll(){
+  if(!modalScroll||document.querySelector("dialog[open]"))return;
+  const saved=modalScroll;modalScroll=null;
+  const root=document.documentElement,body=document.body;
+  const oldBehavior=root.style.scrollBehavior;
+  root.style.scrollBehavior="auto";
+  Object.assign(body.style,saved.styles);
+  root.classList.remove("modal-scroll-lock");
+  window.scrollTo(saved.x,saved.y);
+  root.style.scrollBehavior=oldBehavior;
+}
+for(const dialog of [$("product-detail"),$("quote")]){
+  dialog.addEventListener("close",releaseModalScroll);
+}
+function openDetail(p,trigger){activeProduct=p;$("detail-image").src=p.image;$("detail-image").alt=p.name;$("detail-brand").textContent=p.brand||"PradoClean";$("detail-title").textContent=p.name;$("detail-category").textContent=p.category;$("detail-description").textContent=p.description;$("detail-presentation").textContent=p.presentation||"Consultar en tienda";$("detail-variant").hidden=!p.variants;updateDetailQuantity(1);openLockedDialog($("product-detail"));$("product-detail").addEventListener("close",()=>{if(trigger.isConnected)trigger.focus({preventScroll:true})},{once:true})}
 function storeStatus(now=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Guayaquil",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now).map(x=>[x.type,x.value]));const minutes=Number(parts.hour)*60+Number(parts.minute);return parts.weekday!=="Sun"&&minutes>=540&&minutes<1110}
 function refreshStatus(){const el=$("store-status");const open=storeStatus();el.textContent=open?"Abierto ahora":"Cerrado ahora";el.classList.toggle("is-open",open);el.setAttribute("aria-label",el.textContent+" según horario habitual de Loja")}
 $("detail-minus").onclick=()=>updateDetailQuantity(Number($("detail-qty").value)-1);
@@ -30,4 +57,4 @@ $("close-detail").onclick=()=>$("product-detail").close();
 $("clear-quote").onclick=()=>{if(Object.keys(cart).length&&confirm("¿Vaciar toda la cotización?")){cart={};save();refreshCardButtons()}};
 for(const d of [$("quote"),$("product-detail")])d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 refreshStatus();setInterval(refreshStatus,60000);
-$("search").addEventListener("input",render);$("open").onclick=()=>{$("quote").showModal()};$("close").onclick=()=>{$("quote").close()};$("total-products").textContent=PRODUCTS.length;categories();save();render();
+$("search").addEventListener("input",render);$("open").onclick=()=>{openLockedDialog($("quote"))};$("close").onclick=()=>{$("quote").close()};$("total-products").textContent=PRODUCTS.length;categories();save();render();
