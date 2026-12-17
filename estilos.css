@@ -123,3 +123,9 @@ main#inicio,section{scroll-margin-top:0}
 @media(max-width:760px){html{scroll-padding-top:78px}.hero-display{min-height:160px}.hero-wave{height:35px}.trust{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:6px}.trust>div{justify-content:flex-start;gap:8px}.trust svg{width:23px;height:23px}.trust b{font-size:12px}.trust small{font-size:10px}.detail-layout{grid-template-columns:1fr;gap:14px}.detail-photo{min-height:0}.detail-photo img{height:220px;max-height:35vh;padding:9px}#product-detail{padding:16px}.product .photo-open:after{display:none}.toast{bottom:14px;max-width:calc(100% - 88px)}}
 @media(max-width:360px){.trust{grid-template-columns:1fr}.detail-photo img{height:180px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
+
+/* V2.3.1: lock page behind native dialogs; keep modal content scrollable. */
+html{scrollbar-gutter:stable}
+html.modal-scroll-lock{overflow:hidden;overscroll-behavior:none}
+dialog[open]{overflow-y:auto;overscroll-behavior:contain;max-height:90vh;max-height:90dvh;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+dialog::backdrop{touch-action:none;overscroll-behavior:none}
