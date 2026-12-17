@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pradoclean.pages.dev/sitemap.xml
