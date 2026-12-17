@@ -129,3 +129,8 @@ html{scrollbar-gutter:stable}
 html.modal-scroll-lock{overflow:hidden;overscroll-behavior:none}
 dialog[open]{overflow-y:auto;overscroll-behavior:contain;max-height:90vh;max-height:90dvh;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 dialog::backdrop{touch-action:none;overscroll-behavior:none}
+
+/* V2.3.2: logotipo transparente aprobado, sin fondo ni marco. */
+.top .brand{display:flex;align-items:center;flex:none;background:none;border:none;padding:0;line-height:0}
+.top .brand-logo{display:block;width:clamp(134px,13vw,190px);height:auto;max-height:80px;object-fit:contain;object-position:left center;background:transparent;box-shadow:none;border:0;border-radius:0}
+@media(max-width:760px){.top .brand-logo{width:clamp(118px,33vw,145px);max-height:58px}}
